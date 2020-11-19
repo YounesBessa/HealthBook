@@ -1,5 +1,5 @@
 <?php
-
+session_start();
 require('inc/pdo.php');
 require('inc/function.php');
 
@@ -18,7 +18,7 @@ En vertu de l'article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance
 
 Propriétaire: Healthbook Inc. – – 3, Rue Victor Hugo, 76100 Rouen <br>
 Créateur : Julien Morel <br>
-Responsables de la publication : Cyril Bationo – redacted@example.com et Younès Bessa – redacted@example.com <br> 
+Responsables de la publication : Cyril Bationo – redacted@example.com et Younès Bessa – redacted@example.com <br>
 
 Webmaster: Clément Blin – redacted@example.com <br>
 Hébergeur : Wanadoo – 12, rue Jeanne d’Arc, 76000 Rouen <br>
@@ -111,7 +111,7 @@ Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique. 
 Utilisateur : Internaute se connectant, utilisant le site susnommé.
 
 Informations personnelles : « les informations qui permettent, sous quelque forme que ce soit, directement ou non, l'identification des personnes physiques auxquelles elles s'appliquent » (article 4 de la loi n° 78-17 du 6 janvier 1978).
-  
+
 </p> <br><br>
 </div>
 
