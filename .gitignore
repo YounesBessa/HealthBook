@@ -5,3 +5,12 @@ inc/config.php
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local env, dependencies and OS files
+node_modules/
+*.log
+.env.local
+.env.*.local
+.env
+.env.production
+.env.development
