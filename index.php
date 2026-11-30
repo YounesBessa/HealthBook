@@ -94,7 +94,7 @@ if(!empty($_POST['submitconnexion'])) {
           'ip' => $_SERVER['REMOTE_ADDR']
         );
         header('Location: profil.php');
-        // exit();
+        exit();
 
       } else {
         $errors['email'] = 'Mot de passe incorrect';

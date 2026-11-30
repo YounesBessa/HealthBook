@@ -43,11 +43,11 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   if(!empty($users)) {
     if(!empty($_POST['submited'])) { // formulaire soumis
       // FAille XSS
-      $name   = trim(strip_tags($_POST['name']));
-      $description = trim(strip_tags($_POST['description']));
+      $name   = trim(strip_tags($_POST['name-edit']));
+      $description = trim(strip_tags($_POST['surname-edit']));
       // Validation
-      $errors = ValidationText($errors,$name,'name',3,50);
-      $errors = ValidationText($errors,$description,'description',10,2000);
+      $errors = ValidationText($errors,$name,'name',2,50);
+      $errors = ValidationText($errors,$description,'description',2,50);
       //UPdate un user
       if(count($errors) == 0) {
         $sql = "UPDATE users
@@ -233,12 +233,12 @@ require('inc/navbar.php');
                                       <label for="">Modifier un utilisateur</label>
                                       <label for="name">Name</label>
                                       <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                      <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name'])){echo $_POST['name'];} else { echo $user_placeholder['name']; } ?>">
+                                      <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $user_placeholder['name']; } ?>">
 
                                     <!-- description -->
                                       <label for="surname-edit">Surname</label>
                                       <span class="errorse"><?php if(!empty($errors['description'])){echo $errors['description'];} ?></span>
-                                      <input id="surname-edit" type="text" name="surname-edit" value="<?php if(!empty($_POST['description'])){echo $_POST['description'];} else { echo $user_placeholder['surname']; } ?>">
+                                      <input id="surname-edit" type="text" name="surname-edit" value="<?php if(!empty($_POST['surname-edit'])){echo $_POST['surname-edit'];} else { echo $user_placeholder['surname']; } ?>">
 
                                     <!-- SUBMIT -->
                                       <input type="submit" name="submited" value="Modifier">
@@ -263,18 +263,18 @@ require('inc/navbar.php');
     </div>
     <!-- End of Page Wrapper -->
     <!-- Bootstrap core JavaScript-->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Core plugin JavaScript-->
-    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
 
     <!-- Page level plugins -->
-    <script src="vendor/datatables/jquery.dataTables.min.js"></script>
-    <script src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.10.22/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.22/js/dataTables.bootstrap4.min.js"></script>
 
     <!-- Page level custom scripts -->
     <script src="js/demo/datatables-demo.js"></script>

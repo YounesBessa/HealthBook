@@ -1,2 +1,7 @@
-inc/pdo.php
-sante_connectesante_connecte.sql
+# Local configuration (credentials)
+inc/config.php
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/

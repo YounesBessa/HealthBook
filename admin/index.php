@@ -43,9 +43,9 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   }
 
   if(!empty($vaccins)) {
-    if(!empty($_POST['submited-edit'])) { // formulaire soumis
+    if(!empty($_POST['submited_edit'])) { // formulaire soumis
       // FAille XSS
-      $name   = trim(strip_tags($_POST['name']));
+      $name   = trim(strip_tags($_POST['name-edit']));
       $description = trim(strip_tags($_POST['description']));
       // Validation
       $errors = ValidationText($errors,$name,'name',3,50);
@@ -87,7 +87,7 @@ if(!empty($_POST['submited_add'])) {
   if(count($errors) == 0) {
     $success = true;
     $sql = "INSERT INTO vaccins (name,description,delay,created_at,updated_at,status)
-            VALUES (:name,:description,NOW(),NOW(),NOW(),'actif')";
+            VALUES (:name,:description,0,NOW(),NOW(),'actif')";
     $query = $pdo->prepare($sql);
     $query->bindValue(':name',$title,PDO::PARAM_STR);
     $query->bindValue(':description',$content,PDO::PARAM_STR);
@@ -406,7 +406,7 @@ require('inc/navbar.php');
                                           <label for="name">Modification d'un vaccin</label>
                                           <label for="name">Name</label>
                                           <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                          <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name'])){echo $_POST['name'];} else { echo $vaccin_placeholder['name']; } ?>">
+                                          <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $vaccin_placeholder['name']; } ?>">
 
                                         <!-- description -->
                                           <label for="description">Content</label>
@@ -453,18 +453,18 @@ require('inc/navbar.php');
     </div>
     <!-- End of Page Wrapper -->
     <!-- Bootstrap core JavaScript-->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Core plugin JavaScript-->
-    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
 
     <!-- Page level plugins -->
-    <script src="vendor/datatables/jquery.dataTables.min.js"></script>
-    <script src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.10.22/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.22/js/dataTables.bootstrap4.min.js"></script>
 
     <!-- Page level custom scripts -->
     <script src="js/demo/datatables-demo.js"></script>

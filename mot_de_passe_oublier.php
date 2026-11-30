@@ -35,8 +35,9 @@ if(!empty($_POST['submited'])) {
         $query->execute();
         $token = $query->fetch();
 
-        $sql = "UPDATE users SET datetoken = NOW() WHERE id =$id";
+        $sql = "UPDATE users SET datetoken = NOW() WHERE id = :id";
           $query = $pdo->prepare($sql);
+          $query->bindValue(':id',$id,PDO::PARAM_INT);
           $query->execute();
       }
     }

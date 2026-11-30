@@ -3,6 +3,11 @@ session_start();
 require('inc/pdo.php');
 require('inc/function.php');
 
+if (empty($_SESSION['user'])) {
+  header('Location: index.php');
+  exit();
+}
+
 if (!empty($_GET['id']) && is_numeric($_GET['id']) && !empty($_GET['type'])) {
   $id = $_GET['id'];
   $type = $_GET['type'];

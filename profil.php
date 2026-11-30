@@ -82,7 +82,7 @@ if(!empty($_POST['submitvaccin'])){
       $query = $pdo->prepare($sql);
       $query->bindValue(':date_vaccin',$date_vaccin,PDO::PARAM_STR);
       $query->bindValue(':userID',$userID,PDO::PARAM_INT);
-      $query->bindValue(':id_vaccin',$idOfUseresVaccin,PDO::PARAM_INT);
+      $query->bindValue(':id_vaccin',$idOfUseresVaccin['id'],PDO::PARAM_INT);
       $query->execute();
     } else {
       $errors['name'] = 'Mauvais nom de vaccin entré OU vaccin non disponible';
@@ -104,7 +104,7 @@ require('inc/header-front.php');
 <br>
 <?php
 $idTemp = -1;
-if (!empty($vaccinUser)) {
+if (!empty($vaccinsOfUser)) {
   foreach ($vaccinsOfUser as $vaccinOfUser) {
   $idTemp++;
   echo $vaccinOfUser['name'];
