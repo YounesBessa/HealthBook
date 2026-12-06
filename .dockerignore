@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+inc/config.php
+vendor
+node_modules
+storage/*
+!storage/.gitignore
+docs
+*.log

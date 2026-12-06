@@ -1,0 +1,57 @@
+# One-command demo: docker compose -f compose.demo.yaml up -d --build
+# then open http://localhost:8080 (demo@example.com / demo-password).
+# Settings come from .env (see .env.example); the defaults below are for a local demo only.
+name: healthbook
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-sante_connecte}
+      MARIADB_USER: ${DB_USER:-healthbook}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-healthbook-demo}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - db-data:/var/lib/mysql
+      # 01_schema.sql then 02_seed.sql are loaded on the first start
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: ${APP_IMAGE:-healthbook-app}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-sante_connecte}
+      DB_USER: ${DB_USER:-healthbook}
+      DB_PASSWORD: ${DB_PASSWORD:-healthbook-demo}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_DEMO: ${APP_DEMO:-1}
+      APP_DEBUG: ${APP_DEBUG:-0}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-log}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-tls}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@healthbook.local}
+      TRUSTED_PROXY_IP_HEADER: ${TRUSTED_PROXY_IP_HEADER:-}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - app-storage:/var/www/html/storage
+
+volumes:
+  db-data:
+  app-storage:
