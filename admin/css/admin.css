@@ -1,0 +1,900 @@
+/*!
+ * HealthBook admin theme for Bootstrap 5.3.
+ *
+ * Reproduces the look of the SB Admin 2 template the back-office was built on
+ * (Start Bootstrap - SB Admin 2 v4.1.3, https://startbootstrap.com/theme/sb-admin-2,
+ * Copyright 2013-2020 Start Bootstrap, MIT license:
+ * https://github.com/StartBootstrap/startbootstrap-sb-admin-2/blob/master/LICENSE).
+ * The layout rules below are adapted from that template; the template's bundled
+ * Bootstrap 4 is replaced by Bootstrap 5 loaded from the CDN, and its colours are
+ * applied through Bootstrap 5 CSS variables.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Bootstrap 5 theme variables (SB Admin 2 palette, Nunito font)       */
+/* ------------------------------------------------------------------ */
+:root,
+[data-bs-theme="light"] {
+  --bs-primary: #4e73df;
+  --bs-secondary: #858796;
+  --bs-success: #1cc88a;
+  --bs-info: #36b9cc;
+  --bs-warning: #f6c23e;
+  --bs-danger: #e74a3b;
+  --bs-light: #f8f9fc;
+  --bs-dark: #5a5c69;
+  --bs-primary-rgb: 78, 115, 223;
+  --bs-secondary-rgb: 133, 135, 150;
+  --bs-success-rgb: 28, 200, 138;
+  --bs-info-rgb: 54, 185, 204;
+  --bs-warning-rgb: 246, 194, 62;
+  --bs-danger-rgb: 231, 74, 59;
+  --bs-light-rgb: 248, 249, 252;
+  --bs-dark-rgb: 90, 92, 105;
+  --bs-font-sans-serif: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --bs-body-color: #858796;
+  --bs-body-color-rgb: 133, 135, 150;
+  --bs-emphasis-color: #3a3b45;
+  --bs-heading-color: inherit;
+  --bs-link-color: #4e73df;
+  --bs-link-color-rgb: 78, 115, 223;
+  --bs-link-hover-color: #224abe;
+  --bs-link-hover-color-rgb: 34, 74, 190;
+  --bs-border-color: #e3e6f0;
+  --bs-border-radius: .35rem;
+  --bs-box-shadow: 0 .15rem 1.75rem 0 rgba(58, 59, 69, .15);
+  --bs-focus-ring-color: rgba(78, 115, 223, .25);
+}
+
+/* Font Awesome 7 makes every icon fixed-width; keep the natural (v5) width
+   except where .fa-fw asks for a fixed width */
+body {
+  --fa-width: auto;
+}
+
+/* Bootstrap 4 behaviour: links are not underlined until hovered */
+a {
+  text-decoration: none;
+}
+
+a:not([class]):hover {
+  text-decoration: underline;
+}
+
+/* Bootstrap 4 gave labels a bottom margin (Bootstrap 5 moved it to .form-label) */
+label {
+  margin-bottom: .5rem;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: #4e73df;
+  --bs-btn-border-color: #4e73df;
+  --bs-btn-hover-bg: #2e59d9;
+  --bs-btn-hover-border-color: #2653d4;
+  --bs-btn-focus-shadow-rgb: 105, 136, 228;
+  --bs-btn-active-bg: #2653d4;
+  --bs-btn-active-border-color: #244ec9;
+  --bs-btn-disabled-bg: #4e73df;
+  --bs-btn-disabled-border-color: #4e73df;
+}
+
+.btn-secondary {
+  --bs-btn-bg: #858796;
+  --bs-btn-border-color: #858796;
+  --bs-btn-hover-bg: #717384;
+  --bs-btn-hover-border-color: #6b6d7d;
+  --bs-btn-focus-shadow-rgb: 151, 153, 166;
+  --bs-btn-active-bg: #6b6d7d;
+  --bs-btn-active-border-color: #656776;
+  --bs-btn-disabled-bg: #858796;
+  --bs-btn-disabled-border-color: #858796;
+}
+
+.btn-link {
+  --bs-btn-color: #4e73df;
+  --bs-btn-hover-color: #224abe;
+  --bs-btn-active-color: #224abe;
+}
+
+/* Form controls */
+.form-control {
+  color: #6e707e;
+  border-color: #d1d3e2;
+}
+
+.form-control:focus {
+  color: #6e707e;
+  border-color: #bac8f3;
+  box-shadow: 0 0 0 .2rem rgba(78, 115, 223, .25);
+}
+
+/* Cards */
+.card {
+  --bs-card-spacer-y: 1.25rem;
+  --bs-card-spacer-x: 1.25rem;
+  --bs-card-cap-padding-x: 1.25rem;
+  --bs-card-border-color: #e3e6f0;
+  --bs-card-cap-bg: #f8f9fc;
+  --bs-card-border-radius: .35rem;
+  --bs-card-inner-border-radius: calc(.35rem - 1px);
+}
+
+.card-header {
+  border-bottom: 1px solid #e3e6f0;
+}
+
+/* Tables (Bootstrap 4 spacing and colours) */
+.table {
+  --bs-table-color: #858796;
+  --bs-table-border-color: #e3e6f0;
+  --bs-table-striped-color: #858796;
+  --bs-table-hover-color: #858796;
+}
+
+.table > :not(caption) > * > * {
+  padding: .75rem;
+}
+
+.table thead th {
+  vertical-align: bottom;
+  border-bottom-width: 2px;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  --bs-dropdown-color: #858796;
+  --bs-dropdown-border-color: #e3e6f0;
+  --bs-dropdown-border-radius: .35rem;
+  --bs-dropdown-divider-bg: #eaecf4;
+  --bs-dropdown-item-padding-x: 1.5rem;
+  --bs-dropdown-link-color: #3a3b45;
+  --bs-dropdown-link-hover-color: #2e2f37;
+  --bs-dropdown-link-hover-bg: #f8f9fc;
+  --bs-dropdown-link-active-color: #fff;
+  --bs-dropdown-link-active-bg: #4e73df;
+  --bs-dropdown-header-color: #858796;
+}
+
+/* Modals */
+.modal {
+  --bs-modal-border-radius: .3rem;
+  --bs-modal-inner-border-radius: calc(.3rem - 1px);
+  --bs-modal-header-border-color: #e3e6f0;
+  --bs-modal-footer-border-color: #e3e6f0;
+}
+
+/* Progress bars */
+.progress {
+  --bs-progress-bg: #eaecf4;
+  --bs-progress-border-radius: .35rem;
+}
+
+/* Pagination (used by DataTables) */
+.pagination {
+  --bs-pagination-padding-y: .5rem;
+  --bs-pagination-color: #4e73df;
+  --bs-pagination-border-color: #dddfeb;
+  --bs-pagination-border-radius: .35rem;
+  --bs-pagination-hover-color: #224abe;
+  --bs-pagination-hover-bg: #eaecf4;
+  --bs-pagination-hover-border-color: #dddfeb;
+  --bs-pagination-focus-color: #224abe;
+  --bs-pagination-focus-bg: #eaecf4;
+  --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(78, 115, 223, .25);
+  --bs-pagination-active-bg: #4e73df;
+  --bs-pagination-active-border-color: #4e73df;
+  --bs-pagination-disabled-color: #858796;
+  --bs-pagination-disabled-bg: #fff;
+  --bs-pagination-disabled-border-color: #dddfeb;
+}
+
+.page-link {
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout (adapted from SB Admin 2)                                   */
+/* ------------------------------------------------------------------ */
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  height: 100%;
+}
+
+a:focus {
+  outline: none;
+}
+
+#wrapper {
+  display: flex;
+}
+
+#wrapper #content-wrapper {
+  background-color: #f8f9fc;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+#wrapper #content-wrapper #content {
+  flex: 1 0 auto;
+}
+
+.container,
+.container-fluid,
+.container-sm,
+.container-md,
+.container-lg,
+.container-xl,
+.container-xxl {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* Scroll to top button (shown by js/admin.js) */
+.scroll-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  text-align: center;
+  color: #fff;
+  background: rgba(90, 92, 105, .5);
+  line-height: 46px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .4s, visibility .4s, background-color .15s;
+  z-index: 1020;
+}
+
+.scroll-to-top.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.scroll-to-top:focus,
+.scroll-to-top:hover {
+  color: #fff;
+}
+
+.scroll-to-top:hover {
+  background: #5a5c69;
+}
+
+.scroll-to-top i {
+  font-weight: 800;
+}
+
+/* Animations */
+@keyframes growIn {
+  0% {
+    transform: scale(.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animated--grow-in,
+.sidebar .nav-item .collapse {
+  animation-name: growIn;
+  animation-duration: 200ms;
+  animation-timing-function: transform cubic-bezier(.18, 1.25, .4, 1), opacity cubic-bezier(0, 1, .4, 1);
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animated--fade-in {
+  animation-name: fadeIn;
+  animation-duration: 200ms;
+  animation-timing-function: opacity cubic-bezier(0, 1, .4, 1);
+}
+
+/* Utilities */
+/* HealthBook customisation: flat sky-blue sidebar instead of the template's blue gradient */
+.bg-gradient-primary {
+  background-color: #00bfff;
+  background-size: cover;
+}
+
+.o-hidden {
+  overflow: hidden !important;
+}
+
+.text-xs {
+  font-size: .7rem;
+}
+
+.text-lg {
+  font-size: 1.2rem;
+}
+
+.text-gray-100 { color: #f8f9fc !important; }
+.text-gray-200 { color: #eaecf4 !important; }
+.text-gray-300 { color: #dddfeb !important; }
+.text-gray-400 { color: #d1d3e2 !important; }
+.text-gray-500 { color: #b7b9cc !important; }
+.text-gray-600 { color: #858796 !important; }
+.text-gray-700 { color: #6e707e !important; }
+.text-gray-800 { color: #5a5c69 !important; }
+.text-gray-900 { color: #3a3b45 !important; }
+
+.border-left-primary { border-left: .25rem solid #4e73df !important; }
+.border-left-secondary { border-left: .25rem solid #858796 !important; }
+.border-left-success { border-left: .25rem solid #1cc88a !important; }
+.border-left-info { border-left: .25rem solid #36b9cc !important; }
+.border-left-warning { border-left: .25rem solid #f6c23e !important; }
+.border-left-danger { border-left: .25rem solid #e74a3b !important; }
+.border-left-light { border-left: .25rem solid #f8f9fc !important; }
+.border-left-dark { border-left: .25rem solid #5a5c69 !important; }
+
+.progress-sm {
+  --bs-progress-height: .5rem;
+  height: .5rem;
+}
+
+.rotate-15 {
+  transform: rotate(15deg);
+}
+
+.rotate-n-15 {
+  transform: rotate(-15deg);
+}
+
+/* Dropdowns */
+.dropdown .dropdown-menu {
+  font-size: .85rem;
+}
+
+.dropdown .dropdown-menu .dropdown-header {
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: .65rem;
+  color: #b7b9cc;
+}
+
+.dropdown.no-arrow .dropdown-toggle::after {
+  display: none;
+}
+
+.sidebar .nav-item .nav-link,
+.topbar .nav-item .nav-link {
+  position: relative;
+}
+
+.sidebar .nav-item .nav-link .img-profile,
+.topbar .nav-item .nav-link .img-profile {
+  height: 2rem;
+  width: 2rem;
+}
+
+/* Topbar */
+.topbar {
+  --bs-navbar-padding-x: 1rem;
+  height: 4.375rem;
+}
+
+.topbar #sidebarToggleTop {
+  height: 2.5rem;
+  width: 2.5rem;
+  text-decoration: none;
+}
+
+.topbar #sidebarToggleTop:hover {
+  background-color: #eaecf4;
+}
+
+.topbar #sidebarToggleTop:active {
+  background-color: #dddfeb;
+}
+
+.topbar .navbar-search {
+  width: 25rem;
+}
+
+.topbar .navbar-search input {
+  font-size: .85rem;
+  height: auto;
+}
+
+.topbar .topbar-divider {
+  width: 0;
+  border-right: 1px solid #e3e6f0;
+  height: calc(4.375rem - 2rem);
+  margin: auto 1rem;
+}
+
+.topbar .nav-item .nav-link {
+  height: 4.375rem;
+  display: flex;
+  align-items: center;
+  padding: 0 .75rem;
+}
+
+.topbar .nav-item .nav-link:focus {
+  outline: none;
+}
+
+.topbar .nav-item:focus {
+  outline: none;
+}
+
+.topbar .dropdown {
+  position: static;
+}
+
+.topbar .dropdown .dropdown-menu {
+  width: calc(100% - 1.5rem);
+  right: .75rem;
+}
+
+@media (min-width: 576px) {
+  .topbar .dropdown {
+    position: relative;
+  }
+  .topbar .dropdown .dropdown-menu {
+    width: auto;
+    right: 0;
+  }
+}
+
+.topbar.navbar-light .navbar-nav .nav-item .nav-link {
+  color: #d1d3e2;
+}
+
+.topbar.navbar-light .navbar-nav .nav-item .nav-link:hover {
+  color: #b7b9cc;
+}
+
+.topbar.navbar-light .navbar-nav .nav-item .nav-link:active {
+  color: #858796;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 6.5rem;
+  min-height: 100vh;
+}
+
+.sidebar .nav-item {
+  position: relative;
+}
+
+.sidebar .nav-item:last-child {
+  margin-bottom: 1rem;
+}
+
+.sidebar .nav-item .nav-link {
+  text-align: center;
+  padding: .75rem 1rem;
+  width: 6.5rem;
+}
+
+.sidebar .nav-item .nav-link span {
+  font-size: .65rem;
+  display: block;
+}
+
+.sidebar .nav-item.active .nav-link {
+  font-weight: 700;
+}
+
+.sidebar .nav-item .collapse {
+  position: absolute;
+  left: calc(6.5rem + 1.5rem / 2);
+  z-index: 1;
+  top: 2px;
+}
+
+.sidebar .nav-item .collapse .collapse-inner {
+  border-radius: .35rem;
+  box-shadow: 0 .15rem 1.75rem 0 rgba(58, 59, 69, .15);
+}
+
+.sidebar .nav-item .collapsing {
+  display: none;
+  transition: none;
+}
+
+.sidebar .nav-item .collapse .collapse-inner,
+.sidebar .nav-item .collapsing .collapse-inner {
+  padding: .5rem 0;
+  min-width: 10rem;
+  font-size: .85rem;
+  margin: 0 0 1rem 0;
+}
+
+.sidebar .nav-item .collapse .collapse-inner .collapse-header,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-header {
+  margin: 0;
+  white-space: nowrap;
+  padding: .5rem 1.5rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: .65rem;
+  color: #b7b9cc;
+}
+
+.sidebar .nav-item .collapse .collapse-inner .collapse-item,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-item {
+  padding: .5rem 1rem;
+  margin: 0 .5rem;
+  display: block;
+  color: #3a3b45;
+  text-decoration: none;
+  border-radius: .35rem;
+  white-space: nowrap;
+}
+
+.sidebar .nav-item .collapse .collapse-inner .collapse-item:hover,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-item:hover {
+  background-color: #eaecf4;
+}
+
+.sidebar .nav-item .collapse .collapse-inner .collapse-item:active,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-item:active {
+  background-color: #dddfeb;
+}
+
+.sidebar .nav-item .collapse .collapse-inner .collapse-item.active,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-item.active {
+  color: #4e73df;
+  font-weight: 700;
+}
+
+.sidebar #sidebarToggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  cursor: pointer;
+}
+
+.sidebar #sidebarToggle::after {
+  font-weight: 900;
+  content: '\f104';
+  font-family: 'Font Awesome 7 Free';
+  margin-right: .1rem;
+}
+
+.sidebar #sidebarToggle:hover {
+  text-decoration: none;
+}
+
+.sidebar #sidebarToggle:focus {
+  outline: none;
+}
+
+.sidebar.toggled {
+  width: 0 !important;
+  overflow: hidden;
+}
+
+.sidebar.toggled #sidebarToggle::after {
+  content: '\f105';
+  font-family: 'Font Awesome 7 Free';
+  margin-left: .25rem;
+}
+
+.sidebar .sidebar-brand {
+  height: 4.375rem;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .05rem;
+  z-index: 1;
+}
+
+.sidebar .sidebar-brand .sidebar-brand-icon i {
+  font-size: 2rem;
+}
+
+.sidebar .sidebar-brand .sidebar-brand-text {
+  display: none;
+}
+
+.sidebar hr.sidebar-divider {
+  margin: 0 1rem 1rem;
+  opacity: 1;
+}
+
+.sidebar .sidebar-heading {
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0 1rem;
+  font-weight: 800;
+  font-size: .65rem;
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    width: 14rem !important;
+  }
+  .sidebar .nav-item .collapse {
+    position: relative;
+    left: 0;
+    z-index: 1;
+    top: 0;
+    animation: none;
+  }
+  .sidebar .nav-item .collapse .collapse-inner {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sidebar .nav-item .collapsing {
+    display: block;
+    transition: height .15s ease;
+  }
+  .sidebar .nav-item .collapse,
+  .sidebar .nav-item .collapsing {
+    margin: 0 1rem;
+  }
+  .sidebar .nav-item .nav-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 1rem;
+    width: 14rem;
+  }
+  .sidebar .nav-item .nav-link i {
+    font-size: .85rem;
+    margin-right: .25rem;
+  }
+  .sidebar .nav-item .nav-link span {
+    font-size: .85rem;
+    display: inline;
+  }
+  .sidebar .nav-item .nav-link[data-bs-toggle="collapse"]::after {
+    width: 1rem;
+    text-align: center;
+    float: right;
+    vertical-align: 0;
+    border: 0;
+    font-weight: 900;
+    content: '\f107';
+    font-family: 'Font Awesome 7 Free';
+  }
+  .sidebar .nav-item .nav-link[data-bs-toggle="collapse"].collapsed::after {
+    content: '\f105';
+  }
+  .sidebar .sidebar-brand .sidebar-brand-icon i {
+    font-size: 2rem;
+  }
+  .sidebar .sidebar-brand .sidebar-brand-text {
+    display: inline;
+  }
+  .sidebar .sidebar-heading {
+    text-align: left;
+  }
+  .sidebar.toggled {
+    overflow: visible;
+    width: 6.5rem !important;
+  }
+  .sidebar.toggled .nav-item .collapse {
+    position: absolute;
+    left: calc(6.5rem + 1.5rem / 2);
+    z-index: 1;
+    top: 2px;
+    animation-name: growIn;
+    animation-duration: 200ms;
+    animation-timing-function: transform cubic-bezier(.18, 1.25, .4, 1), opacity cubic-bezier(0, 1, .4, 1);
+  }
+  .sidebar.toggled .nav-item .collapse .collapse-inner {
+    box-shadow: 0 .15rem 1.75rem 0 rgba(58, 59, 69, .15);
+    border-radius: .35rem;
+  }
+  .sidebar.toggled .nav-item .collapsing {
+    display: none;
+    transition: none;
+  }
+  .sidebar.toggled .nav-item .collapse,
+  .sidebar.toggled .nav-item .collapsing {
+    margin: 0;
+  }
+  .sidebar.toggled .nav-item:last-child {
+    margin-bottom: 1rem;
+  }
+  .sidebar.toggled .nav-item .nav-link {
+    text-align: center;
+    padding: .75rem 1rem;
+    width: 6.5rem;
+  }
+  .sidebar.toggled .nav-item .nav-link span {
+    font-size: .65rem;
+    display: block;
+  }
+  .sidebar.toggled .nav-item .nav-link i {
+    margin-right: 0;
+  }
+  .sidebar.toggled .nav-item .nav-link[data-bs-toggle="collapse"]::after {
+    display: none;
+  }
+  .sidebar.toggled .sidebar-brand .sidebar-brand-icon i {
+    font-size: 2rem;
+  }
+  .sidebar.toggled .sidebar-brand .sidebar-brand-text {
+    display: none;
+  }
+  .sidebar.toggled .sidebar-heading {
+    text-align: center;
+  }
+}
+
+/* Dark sidebar colours */
+.sidebar-dark .sidebar-brand {
+  color: #fff;
+}
+
+.sidebar-dark hr.sidebar-divider {
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+
+.sidebar-dark .sidebar-heading {
+  color: rgba(255, 255, 255, .4);
+}
+
+.sidebar-dark .nav-item .nav-link {
+  color: rgba(255, 255, 255, .8);
+}
+
+.sidebar-dark .nav-item .nav-link i {
+  color: rgba(255, 255, 255, .3);
+}
+
+.sidebar-dark .nav-item .nav-link:active,
+.sidebar-dark .nav-item .nav-link:focus,
+.sidebar-dark .nav-item .nav-link:hover {
+  color: #fff;
+}
+
+.sidebar-dark .nav-item .nav-link:active i,
+.sidebar-dark .nav-item .nav-link:focus i,
+.sidebar-dark .nav-item .nav-link:hover i {
+  color: #fff;
+}
+
+.sidebar-dark .nav-item .nav-link[data-bs-toggle="collapse"]::after {
+  color: rgba(255, 255, 255, .5);
+}
+
+.sidebar-dark .nav-item.active .nav-link {
+  color: #fff;
+}
+
+.sidebar-dark .nav-item.active .nav-link i {
+  color: #fff;
+}
+
+.sidebar-dark #sidebarToggle {
+  background-color: rgba(255, 255, 255, .2);
+}
+
+.sidebar-dark #sidebarToggle::after {
+  color: rgba(255, 255, 255, .5);
+}
+
+.sidebar-dark #sidebarToggle:hover {
+  background-color: rgba(255, 255, 255, .25);
+}
+
+.sidebar-dark.toggled #sidebarToggle::after {
+  color: rgba(255, 255, 255, .5);
+}
+
+/* Charts */
+.chart-area,
+.chart-bar {
+  position: relative;
+  height: 10rem;
+  width: 100%;
+}
+
+.chart-pie {
+  position: relative;
+  height: 15rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .chart-area,
+  .chart-bar {
+    height: 20rem;
+  }
+  .chart-pie {
+    height: calc(20rem - 43px) !important;
+  }
+}
+
+/* Footer */
+footer.sticky-footer {
+  padding: 2rem 0;
+  flex-shrink: 0;
+}
+
+footer.sticky-footer .copyright {
+  line-height: 1;
+  font-size: .8rem;
+}
+
+body.sidebar-toggled footer.sticky-footer {
+  width: 100%;
+}
+
+/* DataTables 2 inside .table-responsive: line the controls and the table up
+   with the card body like DataTables 1 did (its own rule only matches cells
+   whose class starts with "col-") */
+div.table-responsive > div.dt-container > div.row:first-child {
+  margin-top: 0 !important;
+}
+
+div.table-responsive > div.dt-container > div.row > div[class*="col-"]:first-child {
+  padding-left: 0;
+}
+
+div.table-responsive > div.dt-container > div.row > div[class*="col-"]:last-child {
+  padding-right: 0;
+}
+
+div.dt-container div.dt-length select {
+  margin-right: .25em;
+}
+
+/* ------------------------------------------------------------------ */
+/* HealthBook back-office forms (vaccine and user edit/add forms)      */
+/* ------------------------------------------------------------------ */
+.form-edit-add {
+  display: flex;
+}
+
+.form-edit-add input {
+  margin-bottom: 15px;
+}
+
+.form-edit-add textarea {
+  resize: none;
+}
+
+.errorse {
+  font-size: 1em;
+  color: red;
+}
+
+.form-users {
+  display: flex;
+  width: 150px;
+}
+
+.form-user {
+  display: flex;
+  flex-flow: column;
+  width: 100%;
+}
+
+.form-add {
+  display: flex;
+  flex-flow: column;
+  width: 50%;
+}
+
+.form-edit {
+  display: flex;
+  flex-flow: column;
+  width: 50%;
+}

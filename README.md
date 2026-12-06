@@ -58,8 +58,19 @@ Rough split, based on the git history:
 
 - PHP 8.1+ (procedural, PDO + MySQL/MariaDB), tested on PHP 8.4
 - HTML/CSS for the public site (no framework)
-- Admin: SB Admin 2 (Bootstrap 4.6, jQuery 3.8, DataTables 1.13, Chart.js 2.9,
-  Font Awesome 5.15), loaded from CDNs
+- Admin front-end, loaded from jsDelivr with Subresource Integrity (SRI) hashes:
+  - Bootstrap 5.3.9 (CSS + `bootstrap.bundle`, no jQuery needed)
+  - DataTables 2.3.8 with Bootstrap 5 styling (`dataTables.bootstrap5`); DataTables 2
+    still uses jQuery internally, so jQuery 4.1.0 is loaded on the table pages only
+  - Chart.js 4.6.3 (`chart.umd.min.js`), used by `admin/inc/scripts.php` and the
+    chart scripts in `admin/js/demo/`
+  - Font Awesome Free 7.3.1
+  - Nunito from Google Fonts
+- Admin theme: `admin/css/admin.css` reproduces the SB Admin 2 look (sidebar, topbar,
+  cards with coloured left borders) on top of Bootstrap 5; `admin/js/admin.js` is a
+  vanilla JS port of the template script (sidebar toggle, scroll-to-top button).
+  SB Admin 2 itself has no Bootstrap 5 version, so its bundled Bootstrap 4 stylesheet
+  was dropped.
 
 ## Project structure
 
@@ -77,6 +88,8 @@ inc/
   function.php             helpers (validation, XSS cleaning, random token)
   header-front.php, footer-front.php
 admin/                     back-office (index.php = vaccines + stats, user.php, user_vaccin.php)
+  inc/                     shared layout: header, sidebar (navbar.php), topbar, footer, script includes
+  css/admin.css, js/admin.js   admin theme and layout script
 asset/                     CSS, fonts, images
 sante_connectesante_connecte.sql   phpMyAdmin dump: schema + sample data
 ```
