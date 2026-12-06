@@ -71,7 +71,7 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   die();
 }
 // Traitement du formulaire
-$errors = array();
+// $errors is not reset here: it still holds the edit form's errors, shown below.
 $success = false;
 // est-ce que le formulaire est soumis ?
 if(!empty($_POST['submited_add'])) {
