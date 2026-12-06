@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="robots" content="noindex">
 
-    <title>Healthbook-Admin</title>
+    <title><?= e(($pageTitle ?? 'Admin') . ' · HealthBook Admin') ?></title>
+    <link rel="icon" type="image/png" href="../asset/img/favicon.png">
 
     <!-- Fonts -->
     <link

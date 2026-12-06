@@ -1,0 +1,14 @@
+{
+    "name": "younesbessa/healthbook",
+    "description": "HealthBook - electronic vaccination record (school project)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "phpmailer/phpmailer": "^7.4"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

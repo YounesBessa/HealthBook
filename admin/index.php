@@ -1,159 +1,128 @@
 <?php
-session_start();
-require('../inc/pdo.php');
-require('../inc/function.php');
-$errors = array();
-if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
-  // verifier que le role existe est bien admin dans bdd
-  $user_id = $_SESSION['user']['id'];
-  $sql = "SELECT * FROM vaccins";
-  $query = $pdo->prepare($sql);
-  $query->execute();
-  $vaccins = $query->fetchAll();
+/**
+ * Admin dashboard: statistics, charts and the vaccine catalogue (add, edit,
+ * activate/deactivate). State changes are POST requests with a CSRF token.
+ */
+require __DIR__ . '/../inc/app.php';
 
-  $vaccin_id = $_GET['id'] ?? null;
-  $vaccin_tag = $_GET['tag'] ?? '';
+$admin = require_admin();
+$errors = [];
+$form = null;
 
-  //select id vaccins
-  $sql = "SELECT * FROM vaccins WHERE id =:id_vaccins ";
-  $query = $pdo->prepare($sql);
-  $query->bindValue(':id_vaccins',$vaccin_id,PDO::PARAM_INT);
-  $query->execute();
-  $vaccin_placeholder = $query->fetch();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $action = input('action');
+    $id = (int) input('id');
 
-  // Update Status desactivé
-  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'sup') {
-
-    $sql = "UPDATE vaccins
-            SET status = 'desactive', updated_at = NOW()
-            WHERE id = :vaccin_tag";
-    $query = $pdo->prepare($sql);
-    $query->bindValue(':vaccin_tag',$vaccin_id,PDO::PARAM_INT);
-    $query->execute();
-  }
-  // Update Status actif
-  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'add') {
-    $sql = "UPDATE vaccins
-            SET status = 'actif', updated_at = NOW()
-            WHERE id = :vaccin_add";
-    $query = $pdo->prepare($sql);
-    $query->bindValue(':vaccin_add',$vaccin_id,PDO::PARAM_INT);
-    $query->execute();
-
-  }
-
-  if(!empty($vaccins)) {
-    if(!empty($_POST['submited_edit'])) { // formulaire soumis
-      // FAille XSS
-      $name   = trim(strip_tags($_POST['name-edit'] ?? ''));
-      $description = trim(strip_tags($_POST['description'] ?? ''));
-      // Validation
-      $errors = ValidationText($errors,$name,'name',3,50);
-      $errors = ValidationText($errors,$description,'description',10,2000);
-      //UPdate un vaccin
-      if(count($errors) == 0) {
-        $sql = "UPDATE vaccins
-                SET name = :name,description=:description, updated_at = NOW()
-                WHERE id = :id_vaccins";
-        $query = $pdo->prepare($sql);
-        $query->bindValue(':name',$name,PDO::PARAM_STR);
-        $query->bindValue(':description',$description,PDO::PARAM_STR);
-        $query->bindValue(':id_vaccins',$vaccin_id,PDO::PARAM_INT);
-        $query->execute();
-      }
+    if ($action === 'toggle') {
+        $query = $pdo->prepare('SELECT id, name, status FROM vaccins WHERE id = :id');
+        $query->execute([':id' => $id]);
+        $vaccine = $query->fetch() ?: abort(404, 'Vaccin introuvable');
+        $newStatus = $vaccine['status'] === 'actif' ? 'desactive' : 'actif';
+        $pdo->prepare('UPDATE vaccins SET status = :status, updated_at = NOW() WHERE id = :id')
+            ->execute([':status' => $newStatus, ':id' => $id]);
+        flash('success', $vaccine['name'] . ($newStatus === 'actif' ? ' est de nouveau disponible.' : ' a été désactivé.'));
+        redirect('admin/index.php#vaccins');
     }
-  } else {
-    // header('Location: 404.php');
-    die('12');
-  }
-} else {
-  header('Location: ../index.php');
-  die();
-}
-// Traitement du formulaire
-// $errors is not reset here: it still holds the edit form's errors, shown below.
-$success = false;
-// est-ce que le formulaire est soumis ?
-if(!empty($_POST['submited_add'])) {
-  // Faille XSS
 
-  $title  = cleanXss($_POST['title'] ?? '');
-  $content   = cleanXss($_POST['content'] ?? '');
+    if ($action === 'save') {
+        $form = [
+            'id'          => $id,
+            'name'        => input('name'),
+            'description' => input('description'),
+            'delay'       => input('delay'),
+        ];
+        $errors = ValidationText($errors, $form['name'], 'name', 2, 50);
+        $errors = ValidationText($errors, $form['description'], 'description', 10, 2000);
+        $delay = filter_var($form['delay'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 600]]);
+        if ($delay === false) {
+            $errors['delay'] = 'Nombre de mois entre 0 et 600 (0 = pas de rappel)';
+        }
+        if (!isset($errors['name'])) {
+            $query = $pdo->prepare('SELECT id FROM vaccins WHERE name = :name AND id <> :id');
+            $query->execute([':name' => $form['name'], ':id' => $id]);
+            if ($query->fetch()) {
+                $errors['name'] = 'Un vaccin porte déjà ce nom';
+            }
+        }
 
-  $errors = ValidationText($errors,$title,'title',3,50);
-  $errors = ValidationText($errors,$content,'content',15,500);
-
-
-  if(count($errors) == 0) {
-    $success = true;
-    $sql = "INSERT INTO vaccins (name,description,delay,created_at,updated_at,status)
-            VALUES (:name,:description,0,NOW(),NOW(),'actif')";
-    $query = $pdo->prepare($sql);
-    $query->bindValue(':name',$title,PDO::PARAM_STR);
-    $query->bindValue(':description',$content,PDO::PARAM_STR);
-    $query->execute();
-
-    // header('Location: index.php?id=1&&tag=none');
-    // exit();
-
-  }
-
-}
-// STATS Vaccins
-
-// Vaccins actif
-if (!empty($vaccins)) {
-  $sql = "SELECT COUNT(*) FROM vaccins WHERE status = 'actif'";
-  $query = $pdo->prepare($sql);
-  $query->execute();
-  $nb_vaccins_actif = $query->fetch();
-}
-// Vaccins Desactive
-if (!empty($vaccins)) {
-  $sql = "SELECT COUNT(*) FROM vaccins WHERE status = 'desactive'";
-  $query = $pdo->prepare($sql);
-  $query->execute();
-  $nb_vaccins_desactive = $query->fetch();
+        if (!$errors) {
+            $params = [':name' => $form['name'], ':description' => $form['description'], ':delay' => $delay];
+            if ($id > 0) {
+                $query = $pdo->prepare('UPDATE vaccins SET name = :name, description = :description, delay = :delay, updated_at = NOW() WHERE id = :id');
+                $query->execute($params + [':id' => $id]);
+                flash('success', 'Vaccin « ' . $form['name'] . ' » modifié.');
+            } else {
+                $pdo->prepare("INSERT INTO vaccins (name, description, delay, created_at, updated_at, status) VALUES (:name, :description, :delay, NOW(), NOW(), 'actif')")
+                    ->execute($params);
+                flash('success', 'Vaccin « ' . $form['name'] . ' » ajouté au catalogue.');
+            }
+            redirect('admin/index.php#vaccins');
+        }
+    }
 }
 
-$nb_total_vaccins = $nb_vaccins_actif['COUNT(*)'] + $nb_vaccins_desactive['COUNT(*)'];
-
-$poucentage_active = ($nb_vaccins_actif['COUNT(*)'] / $nb_total_vaccins) * 100;
-
-// Stats Users
-$sql = "SELECT * FROM users";
-$query = $pdo->prepare($sql);
-$query->execute();
-$users = $query->fetchAll();
-// Nombre d'utilisateur
-  if (!empty($users)) {
-    $sql = "SELECT COUNT(*) FROM users";
-    $query = $pdo->prepare($sql);
-    $query->execute();
-    $nb_users = $query->fetch();
-  }
-// Nombre d'utilisateur qui ont prit un vaccins
-$sql = "SELECT COUNT(id_user) FROM user_vaccin GROUP BY id_vaccin";
-$query = $pdo->prepare($sql);
-$query->execute();
-$nb_users_vaccins = $query->fetch();
-// Nombre de vaccins pris par tous les utilisateur
-$sql = "SELECT COUNT(id_user) FROM user_vaccin";
-$query = $pdo->prepare($sql);
-$query->execute();
-$nb_allvaccins_for_users = $query->fetch();
-if ($nb_users_vaccins==0){
-    $nb_users_vaccins['COUNT(id_user)']=1;
-    $moyenne_devaccins_paruser = $nb_allvaccins_for_users['COUNT(id_user)']/$nb_users_vaccins['COUNT(id_user)'];
-}else{
-    $moyenne_devaccins_paruser = $nb_allvaccins_for_users['COUNT(id_user)']/$nb_users_vaccins['COUNT(id_user)'];
+// Form: vaccine selected with ?edit=ID, or a blank "add" form
+if ($form === null) {
+    $editId = filter_var($_GET['edit'] ?? '', FILTER_VALIDATE_INT) ?: 0;
+    $form = ['id' => 0, 'name' => '', 'description' => '', 'delay' => '0'];
+    if ($editId) {
+        $query = $pdo->prepare('SELECT id, name, description, delay FROM vaccins WHERE id = :id');
+        $query->execute([':id' => $editId]);
+        $form = $query->fetch() ?: abort(404, 'Vaccin introuvable');
+    }
 }
 
+// Catalogue
+$vaccins = $pdo->query(
+    'SELECT v.*, COUNT(uv.id) AS nb_users
+       FROM vaccins v
+  LEFT JOIN user_vaccin uv ON uv.id_vaccin = v.id
+   GROUP BY v.id
+   ORDER BY v.name'
+)->fetchAll();
 
-require('inc/header-back.php');
-require('inc/navbar.php');
+// Statistics
+$nbUsers = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+$nbLinks = (int) $pdo->query('SELECT COUNT(*) FROM user_vaccin')->fetchColumn();
+$nbVaccins = count($vaccins);
+$nbActive = count(array_filter($vaccins, static fn ($v) => $v['status'] === 'actif'));
+$percentActive = $nbVaccins > 0 ? (int) round($nbActive / $nbVaccins * 100) : 0;
+$average = $nbUsers > 0 ? $nbLinks / $nbUsers : 0;
 
+$popular = $vaccins;
+usort($popular, static fn ($a, $b) => $b['nb_users'] <=> $a['nb_users']);
+$popular = array_slice($popular, 0, 8);
 
+$reminderLabels = [
+    'overdue' => ['En retard', '#e74a3b'],
+    'soon'    => ['Dans les ' . REMINDER_SOON_DAYS . ' jours', '#f6c23e'],
+    'ok'      => ['À jour', '#1cc88a'],
+    'none'    => ['Sans rappel', '#36b9cc'],
+    'missing' => ['Date manquante', '#d1d3e2'],
+];
+$reminderCounts = array_fill_keys(array_keys($reminderLabels), 0);
+$rows = $pdo->query("SELECT uv.date_vaccin, v.delay FROM user_vaccin uv JOIN vaccins v ON v.id = uv.id_vaccin WHERE v.status = 'actif'");
+foreach ($rows as $row) {
+    $reminderCounts[reminder_state($row['date_vaccin'], (int) $row['delay'])['status']]++;
+}
+
+$chartData = [
+    'vaccines'  => [
+        'labels' => array_column($popular, 'name'),
+        'values' => array_map('intval', array_column($popular, 'nb_users')),
+    ],
+    'reminders' => [
+        'labels' => array_column($reminderLabels, 0),
+        'colors' => array_column($reminderLabels, 1),
+        'values' => array_values($reminderCounts),
+    ],
+];
+
+$pageTitle = 'Tableau de bord';
+$withCharts = true;
+require __DIR__ . '/inc/header-back.php';
+require __DIR__ . '/inc/navbar.php';
 ?>
         <!-- Content Wrapper -->
         <div id="content-wrapper" class="d-flex flex-column">
@@ -161,220 +130,209 @@ require('inc/navbar.php');
             <!-- Main Content -->
             <div id="content">
 
-                <?php require('inc/topbar.php'); ?>
+                <?php require __DIR__ . '/inc/topbar.php'; ?>
 
-                <!-- Begin Page Content -->
                 <div class="container-fluid">
 
-                    <!-- Page Heading -->
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-                        <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+                        <h1 class="h3 mb-0 text-gray-800">Tableau de bord</h1>
                     </div>
 
-                    <!-- Content Row -->
+                    <!-- Stat cards -->
                     <div class="row">
-
-                        <!-- Earnings (Monthly) Card Example -->
                         <div class="col-xl-3 col-md-6 mb-4">
                             <div class="card border-left-primary shadow h-100 py-2">
                                 <div class="card-body">
                                     <div class="row g-0 align-items-center">
                                         <div class="col me-2">
-                                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">
-                                                Users(Nombre Total)</div>
-                                            <div class="h5 mb-0 fw-bold text-gray-800"><?php echo $nb_users['COUNT(*)']; ?></div>
+                                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Utilisateurs</div>
+                                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $nbUsers ?></div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fa-solid fa-users fa-2x text-gray-300"></i>
-                                        </div>
+                                        <div class="col-auto"><i class="fa-solid fa-users fa-2x text-gray-300"></i></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Earnings (Monthly) Card Example -->
                         <div class="col-xl-3 col-md-6 mb-4">
                             <div class="card border-left-success shadow h-100 py-2">
                                 <div class="card-body">
                                     <div class="row g-0 align-items-center">
                                         <div class="col me-2">
-                                            <div class="text-xs fw-bold text-success text-uppercase mb-1">
-                                                Vaccins(Nombre Total) </div>
-                                            <div class="h5 mb-0 fw-bold text-gray-800"><?php echo $nb_vaccins_desactive['COUNT(*)'] + $nb_vaccins_actif['COUNT(*)']; ?></div>
+                                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Vaccins au catalogue</div>
+                                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $nbVaccins ?></div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fa-solid fa-droplet fa-2x text-gray-300"></i>
-                                        </div>
+                                        <div class="col-auto"><i class="fa-solid fa-droplet fa-2x text-gray-300"></i></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Earnings (Monthly) Card Example -->
                         <div class="col-xl-3 col-md-6 mb-4">
                             <div class="card border-left-info shadow h-100 py-2">
                                 <div class="card-body">
                                     <div class="row g-0 align-items-center">
                                         <div class="col me-2">
-                                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Vaccins disponibles
-                                            </div>
+                                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Vaccins disponibles</div>
                                             <div class="row g-0 align-items-center">
                                                 <div class="col-auto">
-                                                    <div class="h5 mb-0 me-3 fw-bold text-gray-800"><?php echo $poucentage_active . "%"; ?></div>
+                                                    <div class="h5 mb-0 me-3 fw-bold text-gray-800"><?= $percentActive ?> %</div>
                                                 </div>
                                                 <div class="col">
                                                     <div class="progress progress-sm me-2">
-                                                        <div class="progress-bar bg-info" role="progressbar"
-                                                            style="width:<?php echo $poucentage_active.'%'; ?>" aria-valuenow="50" aria-valuemin="0"
-                                                            aria-valuemax="100"></div>
+                                                        <div class="progress-bar bg-info" role="progressbar" style="width: <?= $percentActive ?>%"
+                                                            aria-valuenow="<?= $percentActive ?>" aria-valuemin="0" aria-valuemax="100"></div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fa-solid fa-clipboard-list fa-2x text-gray-300"></i>
-                                        </div>
+                                        <div class="col-auto"><i class="fa-solid fa-clipboard-list fa-2x text-gray-300"></i></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Pending Requests Card Example -->
                         <div class="col-xl-3 col-md-6 mb-4">
                             <div class="card border-left-warning shadow h-100 py-2">
                                 <div class="card-body">
                                     <div class="row g-0 align-items-center">
                                         <div class="col me-2">
-                                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">
-                                                Nombre moyen de vaccins par utilisateur</div>
-                                            <div class="h5 mb-0 fw-bold text-gray-800"><?php echo floor($moyenne_devaccins_paruser); ?></div>
+                                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Vaccins par utilisateur (moyenne)</div>
+                                            <div class="h5 mb-0 fw-bold text-gray-800"><?= e(number_format($average, 1, ',', ' ')) ?></div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fa-solid fa-kit-medical fa-2x text-gray-300"></i>
-                                        </div>
+                                        <div class="col-auto"><i class="fa-solid fa-kit-medical fa-2x text-gray-300"></i></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Begin Page Content -->
-                    <div class="container-fluid">
-
-                        <!-- Page Heading -->
-                        <h1 class="h3 mb-2 text-gray-800">Tables</h1>
-
-
-                        <!-- DataTales Example -->
-                        <div class="card shadow mb-4">
-                            <div class="card-header py-3">
-                                <h6 class="m-0 fw-bold text-primary">BDD Vaccins</h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>Name</th>
-                                                <th>Description</th>
-                                                <th>Created_at</th>
-                                                <th>Delay</th>
-                                                <th>Update_at</th>
-                                                <th>Status</th>
-                                                <th>fonction</th>
-                                            </tr>
-                                        </thead>
-                                        <tfoot>
-                                            <tr>
-                                              <th>Name</th>
-                                              <th>Description</th>
-                                              <th>Created_at</th>
-                                              <th>Delay</th>
-                                              <th>Update_at</th>
-                                              <th>Status</th>
-                                              <th>fonction</th>
-                                            </tr>
-                                        </tfoot>
-                                        <tbody>
-                                          <?php foreach ($vaccins as $vaccin) {?>
-                                                  <tr>
-                                                    <td><?php echo $vaccin['name'];?></td>
-                                                    <td><?php echo $vaccin['description'];?></td>
-                                                    <td><?php echo $vaccin['created_at'];?></td>
-                                                    <td><?php echo date('H:i',$vaccin['delay']);?></td>
-                                                    <td><?php echo $vaccin['updated_at'];?></td>
-                                                    <td><?php echo $vaccin['status'];?></td><?php
-                                                    if (!empty($vaccin) && $vaccin['status'] == 'actif') {?>
-                                                      <td><?php echo '<a href="index.php?id='.$vaccin['id'].'&&tag=none">Editer</a>';
-                                                                echo '<a href="index.php?id='.$vaccin['id'].'&&tag=sup">Désactiver</a>';?> </td><?php
-                                                    }elseif (!empty($vaccin) && $vaccin['status'] == 'desactive') {?>
-                                                      <td><?php echo '<a href="index.php?id='.$vaccin['id'].'&&tag=none">Editer</a>';
-                                                                echo '<a href="index.php?id='.$vaccin['id'].'&&tag=add">Activer</a>';?></td><?php
-                                                      }
-
-                                                      ?>
-                                                  </tr><?php
-                                                }?>
-
-
-                                        </tbody>
-                                    </table>
-
-                                    </div>
-                                    <!-- Form -->
-                                    <div class="form-edit-add">
-                                      <!-- Edit Vaccins -->
-                                      <form class="form-edit" action="" method="post">
-                                        <!-- name -->
-                                          <label for="name">Modification d'un vaccin</label>
-                                          <label for="name">Name</label>
-                                          <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                          <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $vaccin_placeholder['name'] ?? ''; } ?>">
-
-                                        <!-- description -->
-                                          <label for="description">Content</label>
-                                          <span class="errorse"><?php if(!empty($errors['description'])){echo $errors['description'];} ?></span>
-                                          <textarea id="description" rows="8" cols="80" name="description"><?php if(!empty($_POST['description'])){echo $_POST['description'];} else {echo $vaccin_placeholder['description'] ?? '';} ?></textarea>
-
-                                        <!-- SUBMIT -->
-                                          <input type="submit" name="submited_edit" value="Modifier">
-
-                                      </form>
-                                      <!-- ADD Vaccins -->
-                                      <form class="form-add" action="" method="post" >
-                                        <label for="title">Ajout d'un vaccin</label>
-                                        <div class="errorses">
-                                          <label for="title">Name</label>
-                                          <span class="errorse"><?php if(!empty($errors['title'])) { echo $errors['title']; } ?></span>
-                                        </div>
-                                        <input type="text" id="title" name="title" value="<?php if(!empty($_POST['title'])) { echo $_POST['title']; } ?>">
-                                        <div class="errorses">
-                                          <label for="content">Content</label>
-                                          <span class="errorse"><?php if(!empty($errors['content'])) { echo $errors['content']; } ?></span>
-                                        </div>
-                                        <textarea name="content" rows="8" cols="80"><?php if(!empty($_POST['content'])) { echo $_POST['content']; } ?></textarea>
-
-                                        <input type="submit" name="submited_add" value="Envoyer">
-                                      </form>
+                    <!-- Charts -->
+                    <div class="row">
+                        <div class="col-xl-8 col-lg-7">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 fw-bold text-primary">Vaccins les plus suivis (nombre d'utilisateurs)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-bar"><canvas id="chartVaccines" aria-label="Utilisateurs par vaccin" role="img"></canvas></div>
                                 </div>
                             </div>
                         </div>
-
+                        <div class="col-xl-4 col-lg-5">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 fw-bold text-primary">État des rappels</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-pie"><canvas id="chartReminders" aria-label="Répartition des rappels" role="img"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <!-- /.container-fluid -->
+                    <script type="application/json" id="dashboard-data"><?= json_encode($chartData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 
-                </div>
-                <!-- End of Main Content -->
+                    <!-- Vaccine catalogue -->
+                    <div class="card shadow mb-4" id="vaccins">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">Catalogue des vaccins</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle js-datatable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Description</th>
+                                            <th>Rappel</th>
+                                            <th>Utilisateurs</th>
+                                            <th>Modifié le</th>
+                                            <th>Statut</th>
+                                            <th class="no-sort">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($vaccins as $vaccin): ?>
+                                            <tr>
+                                                <td class="fw-bold text-gray-800"><?= e($vaccin['name']) ?></td>
+                                                <td class="description-cell small"><?= e(mb_strimwidth((string) $vaccin['description'], 0, 140, '…')) ?></td>
+                                                <td data-order="<?= (int) $vaccin['delay'] ?>"><?= e(delay_label((int) $vaccin['delay'])) ?></td>
+                                                <td><?= (int) $vaccin['nb_users'] ?></td>
+                                                <td data-order="<?= e($vaccin['updated_at'] ?? $vaccin['created_at']) ?>"><?= e(date_fr($vaccin['updated_at'] ?? $vaccin['created_at'])) ?></td>
+                                                <td>
+                                                    <?php if ($vaccin['status'] === 'actif'): ?>
+                                                        <span class="badge text-bg-success">Actif</span>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-secondary">Désactivé</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="actions">
+                                                    <a class="btn btn-sm btn-outline-primary" href="index.php?edit=<?= (int) $vaccin['id'] ?>#vaccin-form">Modifier</a>
+                                                    <form method="post" action="index.php">
+                                                        <?= csrf_field() ?>
+                                                        <input type="hidden" name="action" value="toggle">
+                                                        <input type="hidden" name="id" value="<?= (int) $vaccin['id'] ?>">
+                                                        <?php if ($vaccin['status'] === 'actif'): ?>
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">Désactiver</button>
+                                                        <?php else: ?>
+                                                            <button type="submit" class="btn btn-sm btn-outline-success">Activer</button>
+                                                        <?php endif; ?>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add / edit form -->
+                    <div class="card shadow mb-4" id="vaccin-form">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 fw-bold text-primary"><?= $form['id'] ? 'Modifier « ' . e($form['name']) . ' »' : 'Ajouter un vaccin' ?></h6>
+                            <?php if ($form['id']): ?>
+                                <a href="index.php#vaccin-form" class="small">Annuler / ajouter un vaccin</a>
+                            <?php endif; ?>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="index.php#vaccin-form" novalidate>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="save">
+                                <input type="hidden" name="id" value="<?= (int) $form['id'] ?>">
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label" for="name">Nom</label>
+                                        <input class="form-control<?= isset($errors['name']) ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($form['name']) ?>">
+                                        <?php if (isset($errors['name'])): ?><div class="invalid-feedback"><?= e($errors['name']) ?></div><?php endif; ?>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="delay">Rappel (en mois, 0 = aucun)</label>
+                                        <input class="form-control<?= isset($errors['delay']) ? ' is-invalid' : '' ?>" id="delay" name="delay" type="number" min="0" max="600" value="<?= e($form['delay']) ?>">
+                                        <?php if (isset($errors['delay'])): ?><div class="invalid-feedback"><?= e($errors['delay']) ?></div><?php endif; ?>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="description">Description</label>
+                                        <textarea class="form-control<?= isset($errors['description']) ? ' is-invalid' : '' ?>" id="description" name="description" rows="4"><?= e($form['description']) ?></textarea>
+                                        <?php if (isset($errors['description'])): ?><div class="invalid-feedback"><?= e($errors['description']) ?></div><?php endif; ?>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary"><?= $form['id'] ? 'Enregistrer les modifications' : 'Ajouter le vaccin' ?></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
 
                 </div>
                 <!-- /.container-fluid -->
-                <?php require('inc/footer-back.php');?>
+
             </div>
             <!-- End of Main Content -->
-
+            <?php require __DIR__ . '/inc/footer-back.php'; ?>
 
     </div>
     <!-- End of Page Wrapper -->
-    <?php require('inc/scripts-datatables.php'); ?>
+    <?php require __DIR__ . '/inc/scripts.php'; ?>
 </body>
 </html>

@@ -1,0 +1,7 @@
+# For Apache setups such as XAMPP (the Docker image uses docker/apache.conf instead).
+Options -Indexes
+<FilesMatch "^(composer\.(json|lock)|Dockerfile|compose.*\.yaml|.*\.md|\.env.*)$">
+    Require all denied
+</FilesMatch>
+# If the site is served from the domain root, show the HealthBook 404 page:
+# ErrorDocument 404 /404.php

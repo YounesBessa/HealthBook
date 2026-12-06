@@ -857,44 +857,16 @@ div.dt-container div.dt-length select {
 }
 
 /* ------------------------------------------------------------------ */
-/* HealthBook back-office forms (vaccine and user edit/add forms)      */
+/* HealthBook back-office additions                                    */
 /* ------------------------------------------------------------------ */
-.form-edit-add {
-  display: flex;
+.table td.actions {
+  white-space: nowrap;
 }
 
-.form-edit-add input {
-  margin-bottom: 15px;
+.table td.actions form {
+  display: inline;
 }
 
-.form-edit-add textarea {
-  resize: none;
-}
-
-.errorse {
-  font-size: 1em;
-  color: red;
-}
-
-.form-users {
-  display: flex;
-  width: 150px;
-}
-
-.form-user {
-  display: flex;
-  flex-flow: column;
-  width: 100%;
-}
-
-.form-add {
-  display: flex;
-  flex-flow: column;
-  width: 50%;
-}
-
-.form-edit {
-  display: flex;
-  flex-flow: column;
-  width: 50%;
+.description-cell {
+  max-width: 28rem;
 }

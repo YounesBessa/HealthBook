@@ -1,14 +1,26 @@
 <?php
-  // Settings live in inc/config.php (not versioned). See inc/config.example.php.
-  $config = require(file_exists(__DIR__ . '/config.php') ? __DIR__ . '/config.php' : __DIR__ . '/config.example.php');
-
-  try {
-    $pdo = new PDO('mysql:host=' . $config['db']['host'] . ';dbname=' . $config['db']['name'], $config['db']['user'], $config['db']['password'], array(
-        PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8",
+/**
+ * PDO connection. Settings come from inc/config.php if it exists, otherwise
+ * from inc/config.example.php (environment variables with local defaults).
+ * Expects $config to be loaded (see inc/app.php).
+ */
+function db_connect(array $db): PDO
+{
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], $db['port'] ?? 3306, $db['name']);
+    return new PDO($dsn, $db['user'], $db['password'], [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING
-    ));
-  }
-  catch (PDOException $e) {
-    echo 'Erreur de connexion : ' . $e->getMessage();
-  }
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ]);
+}
+
+try {
+    $pdo = db_connect($config['db']);
+} catch (PDOException $e) {
+    error_log('[HealthBook] Database connection failed: ' . $e->getMessage());
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, 'Database connection failed: ' . $e->getMessage() . PHP_EOL);
+        exit(1);
+    }
+    abort(503);
+}

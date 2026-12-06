@@ -1,78 +1,73 @@
 <?php
-session_start();
-require('../inc/pdo.php');
-require('../inc/function.php');
-$errors = array();
-  // verifier que le role existe est bien admin dans bdd
-if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
-  $sql = "SELECT * FROM users";
-  $query = $pdo->prepare($sql);
-  $query->execute();
-  $users = $query->fetchAll();
-  $user_id = $_GET['id'] ?? null;
-  $user_tag = $_GET['tag'] ?? '';
+/**
+ * Admin: users (edit name, activate/deactivate). POST + CSRF for every change.
+ */
+require __DIR__ . '/../inc/app.php';
 
-  //select id user
-  $sql = "SELECT * FROM users WHERE id =:user_id ";
-  $query = $pdo->prepare($sql);
-  $query->bindValue(':user_id',$user_id,PDO::PARAM_INT);
-  $query->execute();
-  $user_placeholder = $query->fetch();
+$admin = require_admin();
+$errors = [];
+$form = null;
 
-  // Update Status desactivé
-  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'sup') {
-
-    $sql = "UPDATE users
-            SET status = 'desactive'
-            WHERE id = :user_tag";
-    $query = $pdo->prepare($sql);
-    $query->bindValue(':user_tag',$user_id,PDO::PARAM_INT);
-    $query->execute();
-  }
-  // Update Status actif
-  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'add') {
-
-    $sql = "UPDATE users
-            SET status = 'actif'
-            WHERE id = :user_add";
-    $query = $pdo->prepare($sql);
-    $query->bindValue(':user_add',$user_id,PDO::PARAM_INT);
-    $query->execute();
-  }
-
-  if(!empty($users)) {
-    if(!empty($_POST['submited'])) { // formulaire soumis
-      // FAille XSS
-      $name   = trim(strip_tags($_POST['name-edit'] ?? ''));
-      $description = trim(strip_tags($_POST['surname-edit'] ?? ''));
-      // Validation
-      $errors = ValidationText($errors,$name,'name',2,50);
-      $errors = ValidationText($errors,$description,'description',2,50);
-      //UPdate un user
-      if(count($errors) == 0) {
-        $sql = "UPDATE users
-                SET name = :name,surname=:surname
-                WHERE id = :id_users";
-        $query = $pdo->prepare($sql);
-        $query->bindValue(':name',$name,PDO::PARAM_STR);
-        $query->bindValue(':surname',$description,PDO::PARAM_STR);
-        $query->bindValue(':id_users',$user_id,PDO::PARAM_INT);
-        $query->execute();
-      }
-    }
-  } else {
-    // header('Location: 404.php');
-    die('12');
-  }
-} else {
-  header('Location: ../index.php');
-  die();
+/** Load a user or stop with a 404. */
+function find_user(PDO $pdo, int $id): array
+{
+    $query = $pdo->prepare('SELECT id, name, surname, email, role, status FROM users WHERE id = :id');
+    $query->execute([':id' => $id]);
+    return $query->fetch() ?: abort(404, 'Utilisateur introuvable');
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $action = input('action');
+    $target = find_user($pdo, (int) input('id'));
 
+    if ($action === 'toggle') {
+        if ((int) $target['id'] === (int) $admin['id']) {
+            flash('error', 'Vous ne pouvez pas désactiver votre propre compte.');
+        } elseif (is_protected_demo_account($target)) {
+            flash('error', 'Les comptes de démonstration ne peuvent pas être désactivés.');
+        } else {
+            $newStatus = $target['status'] === 'actif' ? 'desactive' : 'actif';
+            $pdo->prepare('UPDATE users SET status = :status WHERE id = :id')
+                ->execute([':status' => $newStatus, ':id' => $target['id']]);
+            flash('success', 'Compte de ' . $target['surname'] . ' ' . $target['name'] . ($newStatus === 'actif' ? ' réactivé.' : ' désactivé.'));
+        }
+        redirect('admin/user.php');
+    }
 
-require('inc/header-back.php');
-require('inc/navbar.php');
+    if ($action === 'save') {
+        $form = $target;
+        $form['name'] = input('name');
+        $form['surname'] = input('surname');
+        $errors = ValidationText($errors, $form['name'], 'name', 2, 50);
+        $errors = ValidationText($errors, $form['surname'], 'surname', 2, 50);
+        if (is_protected_demo_account($target)) {
+            $errors['name'] = 'Les comptes de démonstration ne peuvent pas être modifiés.';
+        }
+        if (!$errors) {
+            $pdo->prepare('UPDATE users SET name = :name, surname = :surname WHERE id = :id')
+                ->execute([':name' => $form['name'], ':surname' => $form['surname'], ':id' => $target['id']]);
+            flash('success', 'Utilisateur ' . $form['surname'] . ' ' . $form['name'] . ' modifié.');
+            redirect('admin/user.php');
+        }
+    }
+}
+
+if ($form === null && ($editId = filter_var($_GET['edit'] ?? '', FILTER_VALIDATE_INT))) {
+    $form = find_user($pdo, $editId);
+}
+
+$users = $pdo->query(
+    'SELECT u.id, u.name, u.surname, u.email, u.created_at, u.role, u.status, COUNT(uv.id) AS nb_vaccins
+       FROM users u
+  LEFT JOIN user_vaccin uv ON uv.id_user = u.id
+   GROUP BY u.id
+   ORDER BY u.created_at DESC'
+)->fetchAll();
+
+$pageTitle = 'Utilisateurs';
+require __DIR__ . '/inc/header-back.php';
+require __DIR__ . '/inc/navbar.php';
 ?>
         <!-- Content Wrapper -->
         <div id="content-wrapper" class="d-flex flex-column">
@@ -80,111 +75,111 @@ require('inc/navbar.php');
             <!-- Main Content -->
             <div id="content">
 
-                <?php require('inc/topbar.php'); ?>
+                <?php require __DIR__ . '/inc/topbar.php'; ?>
 
-                <!-- Begin Page Content -->
                 <div class="container-fluid">
 
+                    <h1 class="h3 mb-4 text-gray-800">Utilisateurs</h1>
 
-                    <!-- Begin Page Content -->
-                    <div class="container-fluid">
-
-                        <!-- Page Heading -->
-                        <h1 class="h3 mb-2 text-gray-800">Tables User</h1>
-
-                        <!-- DataTales Example -->
-                        <div class="card shadow mb-4">
-                            <div class="card-header py-3">
-                                <h6 class="m-0 fw-bold text-primary">BDD Vaccins</h6>
+                    <?php if ($form): ?>
+                        <div class="card shadow mb-4" id="user-form">
+                            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                                <h6 class="m-0 fw-bold text-primary">Modifier <?= e($form['email']) ?></h6>
+                                <a href="user.php" class="small">Annuler</a>
                             </div>
                             <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>Name</th>
-                                                <th>surname</th>
-                                                <th>Email</th>
-                                                <th>Created_at</th>
-                                                <th>Role</th>
-                                                <th>Status</th>
-                                                <th>Gestion</th>
-                                            </tr>
-                                        </thead>
-                                        <tfoot>
-                                            <tr>
-                                              <th>Name</th>
-                                              <th>surname</th>
-                                              <th>Email</th>
-                                              <th>Created_at</th>
-                                              <th>Role</th>
-                                              <th>Status</th>
-                                              <th>Gestion</th>
-                                            </tr>
-                                        </tfoot>
-                                        <tbody>
-                                          <?php foreach ($users as $user) {?>
-                                                  <tr>
-                                                    <td><?php echo $user['name'];?></td>
-                                                    <td><?php echo $user['surname'];?></td>
-                                                    <td><?php echo $user['email'];?></td>
-                                                    <td><?php echo $user['created_at'];?></td>
-                                                    <td><?php echo $user['role'];?></td>
-                                                    <td><?php echo $user['status'];?></td><?php
-                                                    if (!empty($user) && $user['status'] == 'actif') {?>
-                                                      <td><?php echo '<a href="user.php?id='.$user['id'].'&&tag=none">Editer</a>';
-                                                                echo '<a href="user.php?id='.$user['id'].'&&tag=sup">Désactiver</a>';?> </td><?php
-                                                    }elseif (!empty($user) && $user['status'] == 'desactive') {?>
-                                                      <td><?php echo '<a href="user.php?id='.$user['id'].'&&tag=none">Editer</a>';
-                                                                echo '<a href="user.php?id='.$user['id'].'&&tag=add">Activer</a>';?></td><?php
-                                                      }
-
-                                                      ?>
-                                                  </tr><?php
-                                                }?>
-
-
-                                        </tbody>
-                                    </table>
-
-                                </div>
-                                <!-- Edit Vaccins -->
-                                <div class="form-users">
-
-                                  <form class="form-user" action="" method="post">
-                                    <!-- name -->
-                                      <label for="">Modifier un utilisateur</label>
-                                      <label for="name">Name</label>
-                                      <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                      <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $user_placeholder['name'] ?? ''; } ?>">
-
-                                    <!-- description -->
-                                      <label for="surname-edit">Surname</label>
-                                      <span class="errorse"><?php if(!empty($errors['description'])){echo $errors['description'];} ?></span>
-                                      <input id="surname-edit" type="text" name="surname-edit" value="<?php if(!empty($_POST['surname-edit'])){echo $_POST['surname-edit'];} else { echo $user_placeholder['surname'] ?? ''; } ?>">
-
-                                    <!-- SUBMIT -->
-                                      <input type="submit" name="submited" value="Modifier">
-
-                                  </form>
+                                <form method="post" action="user.php?edit=<?= (int) $form['id'] ?>" novalidate>
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="save">
+                                    <input type="hidden" name="id" value="<?= (int) $form['id'] ?>">
+                                    <div class="row g-3 align-items-start">
+                                        <div class="col-md-5">
+                                            <label class="form-label" for="surname">Prénom</label>
+                                            <input class="form-control<?= isset($errors['surname']) ? ' is-invalid' : '' ?>" id="surname" name="surname" maxlength="50" value="<?= e($form['surname']) ?>">
+                                            <?php if (isset($errors['surname'])): ?><div class="invalid-feedback"><?= e($errors['surname']) ?></div><?php endif; ?>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label" for="name">Nom</label>
+                                            <input class="form-control<?= isset($errors['name']) ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($form['name']) ?>">
+                                            <?php if (isset($errors['name'])): ?><div class="invalid-feedback"><?= e($errors['name']) ?></div><?php endif; ?>
+                                        </div>
+                                        <div class="col-md-2 d-grid">
+                                            <label class="form-label invisible" aria-hidden="true">Enregistrer</label>
+                                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
                         </div>
+                    <?php endif; ?>
 
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">Comptes (<?= count($users) ?>)</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle js-datatable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Prénom</th>
+                                            <th>E-mail</th>
+                                            <th>Inscrit le</th>
+                                            <th>Vaccins</th>
+                                            <th>Rôle</th>
+                                            <th>Statut</th>
+                                            <th class="no-sort">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($users as $user): ?>
+                                            <tr>
+                                                <td class="fw-bold text-gray-800"><?= e($user['name']) ?></td>
+                                                <td><?= e($user['surname']) ?></td>
+                                                <td><?= e($user['email']) ?></td>
+                                                <td data-order="<?= e($user['created_at']) ?>"><?= e(date_fr($user['created_at'])) ?></td>
+                                                <td><?= (int) $user['nb_vaccins'] ?></td>
+                                                <td><?= $user['role'] === 'admin' ? '<span class="badge text-bg-primary">Admin</span>' : 'Utilisateur' ?></td>
+                                                <td>
+                                                    <?php if ($user['status'] === 'actif'): ?>
+                                                        <span class="badge text-bg-success">Actif</span>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-secondary">Désactivé</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="actions">
+                                                    <a class="btn btn-sm btn-outline-primary" href="user.php?edit=<?= (int) $user['id'] ?>">Modifier</a>
+                                                    <?php if ((int) $user['id'] !== (int) $admin['id']): ?>
+                                                        <form method="post" action="user.php">
+                                                            <?= csrf_field() ?>
+                                                            <input type="hidden" name="action" value="toggle">
+                                                            <input type="hidden" name="id" value="<?= (int) $user['id'] ?>">
+                                                            <?php if ($user['status'] === 'actif'): ?>
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger">Désactiver</button>
+                                                            <?php else: ?>
+                                                                <button type="submit" class="btn btn-sm btn-outline-success">Activer</button>
+                                                            <?php endif; ?>
+                                                        </form>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <!-- /.container-fluid -->
-
-                </div>
-                <!-- End of Main Content -->
 
                 </div>
                 <!-- /.container-fluid -->
 
             </div>
             <!-- End of Main Content -->
+            <?php require __DIR__ . '/inc/footer-back.php'; ?>
 
-        <?php require('inc/footer-back.php');?>
     </div>
     <!-- End of Page Wrapper -->
-    <?php require('inc/scripts-datatables.php'); ?>
+    <?php require __DIR__ . '/inc/scripts.php'; ?>
 </body>
 </html>
