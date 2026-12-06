@@ -24,8 +24,8 @@ if(!empty($_GET['id'])) {
 
 if(!empty($_POST['submited'])) {
   // Faille xss.
-  $password1 = cleanXss($_POST['password1']);
-  $password2 = cleanXss($_POST['password2']);
+  $password1 = cleanXss($_POST['password1'] ?? '');
+  $password2 = cleanXss($_POST['password2'] ?? '');
 
   //Validation password
   if(!empty($password1) && !empty($password2)) {

@@ -12,7 +12,7 @@ $token = '';
 if(!empty($_POST['submited'])) {
   // Faille xss.
 
-  $email = cleanXss($_POST['email']);
+  $email = cleanXss($_POST['email'] ?? '');
 
   // validation txt
 

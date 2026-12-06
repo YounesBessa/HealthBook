@@ -11,8 +11,8 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   $query->execute();
   $vaccins = $query->fetchAll();
 
-  $vaccin_id = $_GET['id'];
-  $vaccin_tag = $_GET['tag'];
+  $vaccin_id = $_GET['id'] ?? null;
+  $vaccin_tag = $_GET['tag'] ?? '';
 
   //select id vaccins
   $sql = "SELECT * FROM vaccins WHERE id =:id_vaccins ";
@@ -22,7 +22,7 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   $vaccin_placeholder = $query->fetch();
 
   // Update Status desactivé
-  if (!empty($_GET) && $_GET['tag'] == 'sup') {
+  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'sup') {
 
     $sql = "UPDATE vaccins
             SET status = 'desactive', updated_at = NOW()
@@ -32,7 +32,7 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
     $query->execute();
   }
   // Update Status actif
-  if (!empty($_GET) && $_GET['tag'] == 'add') {
+  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'add') {
     $sql = "UPDATE vaccins
             SET status = 'actif', updated_at = NOW()
             WHERE id = :vaccin_add";
@@ -45,8 +45,8 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   if(!empty($vaccins)) {
     if(!empty($_POST['submited_edit'])) { // formulaire soumis
       // FAille XSS
-      $name   = trim(strip_tags($_POST['name-edit']));
-      $description = trim(strip_tags($_POST['description']));
+      $name   = trim(strip_tags($_POST['name-edit'] ?? ''));
+      $description = trim(strip_tags($_POST['description'] ?? ''));
       // Validation
       $errors = ValidationText($errors,$name,'name',3,50);
       $errors = ValidationText($errors,$description,'description',10,2000);
@@ -77,8 +77,8 @@ $success = false;
 if(!empty($_POST['submited_add'])) {
   // Faille XSS
 
-  $title  = cleanXss($_POST['title']);
-  $content   = cleanXss($_POST['content']);
+  $title  = cleanXss($_POST['title'] ?? '');
+  $content   = cleanXss($_POST['content'] ?? '');
 
   $errors = ValidationText($errors,$title,'title',3,50);
   $errors = ValidationText($errors,$content,'content',15,500);
@@ -406,12 +406,12 @@ require('inc/navbar.php');
                                           <label for="name">Modification d'un vaccin</label>
                                           <label for="name">Name</label>
                                           <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                          <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $vaccin_placeholder['name']; } ?>">
+                                          <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $vaccin_placeholder['name'] ?? ''; } ?>">
 
                                         <!-- description -->
                                           <label for="description">Content</label>
                                           <span class="errorse"><?php if(!empty($errors['description'])){echo $errors['description'];} ?></span>
-                                          <textarea id="description" rows="8" cols="80" name="description"><?php if(!empty($_POST['description'])){echo $_POST['description'];} else {echo $vaccin_placeholder['description'];} ?></textarea>
+                                          <textarea id="description" rows="8" cols="80" name="description"><?php if(!empty($_POST['description'])){echo $_POST['description'];} else {echo $vaccin_placeholder['description'] ?? '';} ?></textarea>
 
                                         <!-- SUBMIT -->
                                           <input type="submit" name="submited_edit" value="Modifier">
@@ -453,18 +453,18 @@ require('inc/navbar.php');
     </div>
     <!-- End of Page Wrapper -->
     <!-- Bootstrap core JavaScript-->
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.8.0/dist/jquery.min.js" integrity="sha384-y+mmtWM/UTOfSHNDviSCB4KK3sjOB+d26CdhTfXdfo+iil53SyrMmplvPuHHGfaD" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
 
     <!-- Core plugin JavaScript-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js" integrity="sha384-leGYpHE9Tc4N9OwRd98xg6YFpB9shlc/RkilpFi0ljr3QD4tFoFptZvgnnzzwG4Q" crossorigin="anonymous"></script>
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
 
     <!-- Page level plugins -->
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.10.22/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.22/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.11/js/jquery.dataTables.min.js" integrity="sha384-xbKh5PcHqYD2znaTJ+mPamIq8ERw8yRfp72NI8CGRg51FffJAXidmePtdkmCjEh9" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.13.11/js/dataTables.bootstrap4.min.js" integrity="sha384-vCX+UFRnh1Gp0hr9dL82snXI1HvdBaApGHMjbewoGQ69VkYcHt9jvTy+Q4CAWwPX" crossorigin="anonymous"></script>
 
     <!-- Page level custom scripts -->
     <script src="js/demo/datatables-demo.js"></script>

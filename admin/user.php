@@ -9,8 +9,8 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   $query = $pdo->prepare($sql);
   $query->execute();
   $users = $query->fetchAll();
-  $user_id = $_GET['id'];
-  $user_tag = $_GET['tag'];
+  $user_id = $_GET['id'] ?? null;
+  $user_tag = $_GET['tag'] ?? '';
 
   //select id user
   $sql = "SELECT * FROM users WHERE id =:user_id ";
@@ -20,7 +20,7 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   $user_placeholder = $query->fetch();
 
   // Update Status desactivé
-  if (!empty($_GET) && $_GET['tag'] == 'sup') {
+  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'sup') {
 
     $sql = "UPDATE users
             SET status = 'desactive'
@@ -30,7 +30,7 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
     $query->execute();
   }
   // Update Status actif
-  if (!empty($_GET) && $_GET['tag'] == 'add') {
+  if (!empty($_GET) && ($_GET['tag'] ?? '') == 'add') {
 
     $sql = "UPDATE users
             SET status = 'actif'
@@ -43,8 +43,8 @@ if(!empty($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
   if(!empty($users)) {
     if(!empty($_POST['submited'])) { // formulaire soumis
       // FAille XSS
-      $name   = trim(strip_tags($_POST['name-edit']));
-      $description = trim(strip_tags($_POST['surname-edit']));
+      $name   = trim(strip_tags($_POST['name-edit'] ?? ''));
+      $description = trim(strip_tags($_POST['surname-edit'] ?? ''));
       // Validation
       $errors = ValidationText($errors,$name,'name',2,50);
       $errors = ValidationText($errors,$description,'description',2,50);
@@ -233,12 +233,12 @@ require('inc/navbar.php');
                                       <label for="">Modifier un utilisateur</label>
                                       <label for="name">Name</label>
                                       <span class="errorse"><?php if(!empty($errors['name'])){echo $errors['name'];} ?></span>
-                                      <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $user_placeholder['name']; } ?>">
+                                      <input id="name-edit" type="text" name="name-edit" value="<?php if(!empty($_POST['name-edit'])){echo $_POST['name-edit'];} else { echo $user_placeholder['name'] ?? ''; } ?>">
 
                                     <!-- description -->
                                       <label for="surname-edit">Surname</label>
                                       <span class="errorse"><?php if(!empty($errors['description'])){echo $errors['description'];} ?></span>
-                                      <input id="surname-edit" type="text" name="surname-edit" value="<?php if(!empty($_POST['surname-edit'])){echo $_POST['surname-edit'];} else { echo $user_placeholder['surname']; } ?>">
+                                      <input id="surname-edit" type="text" name="surname-edit" value="<?php if(!empty($_POST['surname-edit'])){echo $_POST['surname-edit'];} else { echo $user_placeholder['surname'] ?? ''; } ?>">
 
                                     <!-- SUBMIT -->
                                       <input type="submit" name="submited" value="Modifier">
@@ -263,18 +263,18 @@ require('inc/navbar.php');
     </div>
     <!-- End of Page Wrapper -->
     <!-- Bootstrap core JavaScript-->
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.8.0/dist/jquery.min.js" integrity="sha384-y+mmtWM/UTOfSHNDviSCB4KK3sjOB+d26CdhTfXdfo+iil53SyrMmplvPuHHGfaD" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
 
     <!-- Core plugin JavaScript-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js" integrity="sha384-leGYpHE9Tc4N9OwRd98xg6YFpB9shlc/RkilpFi0ljr3QD4tFoFptZvgnnzzwG4Q" crossorigin="anonymous"></script>
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
 
     <!-- Page level plugins -->
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.10.22/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.22/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.11/js/jquery.dataTables.min.js" integrity="sha384-xbKh5PcHqYD2znaTJ+mPamIq8ERw8yRfp72NI8CGRg51FffJAXidmePtdkmCjEh9" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.13.11/js/dataTables.bootstrap4.min.js" integrity="sha384-vCX+UFRnh1Gp0hr9dL82snXI1HvdBaApGHMjbewoGQ69VkYcHt9jvTy+Q4CAWwPX" crossorigin="anonymous"></script>
 
     <!-- Page level custom scripts -->
     <script src="js/demo/datatables-demo.js"></script>

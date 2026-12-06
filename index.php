@@ -9,11 +9,11 @@ $success = false;
 $errorsIns = array();
 if(!empty($_POST['submitinscription'])) {
   // Faille xss.
-  $surname    = cleanXss($_POST['surname']);
-  $name    = cleanXss($_POST['name']);
-  $email1     = cleanXss($_POST['email1']);
-  $password1 = cleanXss($_POST['password1']);
-  $password2 = cleanXss($_POST['password2']);
+  $surname    = cleanXss($_POST['surname'] ?? '');
+  $name    = cleanXss($_POST['name'] ?? '');
+  $email1     = cleanXss($_POST['email1'] ?? '');
+  $password1 = cleanXss($_POST['password1'] ?? '');
+  $password2 = cleanXss($_POST['password2'] ?? '');
   // validation pseudo (3, 50, unique)
   $errorsIns = ValidationText($errorsIns,$surname,'surname',2,50);
   $errorsIns = ValidationText($errorsIns,$name,'name',2,50);
@@ -72,8 +72,8 @@ if(!empty($_POST['submitinscription'])) {
 $errors = array();
 
 if(!empty($_POST['submitconnexion'])) {
-  $email = cleanXss($_POST['email']);
-  $password = cleanXss($_POST['password']);
+  $email = cleanXss($_POST['email'] ?? '');
+  $password = cleanXss($_POST['password'] ?? '');
 
   if (!empty($email) && !empty($password)) {
     $sql = "SELECT * FROM users WHERE email = :email";

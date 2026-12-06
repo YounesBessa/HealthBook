@@ -56,10 +56,10 @@ Rough split, based on the git history:
 
 ## Tech stack
 
-- PHP (procedural, PDO + MySQL/MariaDB)
+- PHP 8.1+ (procedural, PDO + MySQL/MariaDB), tested on PHP 8.4
 - HTML/CSS for the public site (no framework)
-- Admin: SB Admin 2 (Bootstrap 4.5, jQuery 3.5, DataTables, Chart.js, Font Awesome 5),
-  loaded from CDNs
+- Admin: SB Admin 2 (Bootstrap 4.6, jQuery 3.8, DataTables 1.13, Chart.js 2.9,
+  Font Awesome 5.15), loaded from CDNs
 
 ## Project structure
 
@@ -100,7 +100,7 @@ UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 
 ## Running locally
 
-Requirements: PHP 7.4+ with `pdo_mysql`, MySQL or MariaDB (XAMPP/MAMP/WAMP are fine).
+Requirements: PHP 8.1 or later (tested on 8.4) with `pdo_mysql`, MySQL or MariaDB (XAMPP/MAMP/WAMP are fine).
 
 1. Import the database (see above).
 2. Optional: `cp inc/config.example.php inc/config.php` and edit the credentials.

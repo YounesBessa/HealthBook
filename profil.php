@@ -63,8 +63,8 @@ $errors = array();
 $temps = time();
 if(!empty($_POST['submitvaccin'])){
   // Faille xss
-  $name = cleanXss($_POST['name']);
-  $date_vaccin = cleanXss($_POST['date_vaccin']);
+  $name = cleanXss($_POST['name'] ?? '');
+  $date_vaccin = cleanXss($_POST['date_vaccin'] ?? '');
   $errors = ValidationText($errors,$name,'name',2,50);
   if(!empty($date_vaccin)){
   } else {
