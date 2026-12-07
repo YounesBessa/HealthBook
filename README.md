@@ -6,7 +6,7 @@ An electronic vaccination record: users log their vaccines and injection dates, 
 
 ![Profile page with booster reminders](docs/screenshots/profile.webp)
 
-> School project (November 2020), team of 4 — my role: front-end (site styling, home, profile, header/footer, legal notice page).
+> School project (NFactory, November 2020), team of 4 — my role: front-end (site styling, home, profile, header/footer, legal notice page).
 > Fork of the team repository [ClemBlue/Sant-Connect-](https://github.com/ClemBlue/Sant-Connect-).
 
 ## Features
