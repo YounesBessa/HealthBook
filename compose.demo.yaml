@@ -8,6 +8,8 @@ services:
     image: mariadb:12.3
     restart: unless-stopped
     environment:
+      # Upgrades the system tables when an existing volume comes from an older MariaDB
+      MARIADB_AUTO_UPGRADE: "1"
       MARIADB_DATABASE: ${DB_NAME:-sante_connecte}
       MARIADB_USER: ${DB_USER:-healthbook}
       MARIADB_PASSWORD: ${DB_PASSWORD:-healthbook-demo}
