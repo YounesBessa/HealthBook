@@ -19,7 +19,7 @@ An electronic vaccination record: users log their vaccines and injection dates, 
 More screenshots: [home page](docs/screenshots/home.webp) · [admin dashboard](docs/screenshots/admin-dashboard.webp) · [profile on mobile](docs/screenshots/profile-mobile.webp)
 
 ## Tech stack
-**PHP 8.4 (plain PHP, PDO) · MariaDB 11.8 · HTML/CSS · Bootstrap 5.3 · DataTables 2 · Chart.js 4 · PHPMailer · Docker**
+**PHP 8.4 (plain PHP, PDO) · MariaDB 12.3 · HTML/CSS · Bootstrap 5.3 · DataTables 2 · Chart.js 4 · PHPMailer · Docker**
 
 ## Run it locally
 ```bash
