@@ -2,7 +2,7 @@
 
 An electronic vaccination record: users log their vaccines and injection dates, and HealthBook works out when each booster is due and flags the overdue and upcoming ones.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://healthbook.demo.younesbessa.com (demo account in “Run it locally”, data resets nightly)
 
 ![Profile page with booster reminders](docs/screenshots/profile.webp)
 
